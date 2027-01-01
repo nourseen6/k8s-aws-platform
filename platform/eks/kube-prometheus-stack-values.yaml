@@ -1,0 +1,5 @@
+# EKS only, on top of platform/kube-prometheus-stack-values.yaml.
+# node-exporter doesn't run on the local cluster, but it works on EC2 nodes.
+# The control-plane targets stay off: AWS runs them and they can't be scraped.
+nodeExporter:
+  enabled: true

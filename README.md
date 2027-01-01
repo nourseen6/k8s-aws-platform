@@ -19,10 +19,11 @@ Project 2 of my [DevOps roadmap](https://github.com/nourseen6/roadmap). The appl
 
 ```mermaid
 flowchart LR
-    user([User]) -->|HTTPS| alb[AWS Load Balancer<br/>public]
+    user([User]) -->|HTTP| nlb[AWS Network Load Balancer<br/>public]
     subgraph vpc[AWS VPC]
-        alb --> ing[Ingress controller]
+        nlb --> ing
         subgraph eks[EKS cluster — private subnets]
+            ing[Traefik ingress controller]
             ing -->|/| fe[Frontend Service<br/>2 pods]
             ing -->|/api| be[Backend Service<br/>2 pods]
             fe -.->|internal| be
@@ -114,7 +115,22 @@ Steps 2–5 started as plain manifests applied with `kubectl`; they are now one 
 - **Outage test:** with PostgreSQL scaled to 0, `URLShortenerDatabaseDown` and then `URLShortenerHighErrorRate` reached Alertmanager within about 3 minutes. After PostgreSQL came back, new links worked and old links were still there.
 - Problems hit on the way: Grafana was **OOMKilled** with a 256Mi memory limit (raised to 512Mi), and Traefik's own `service` metric label is renamed to `exported_service` by Prometheus, so the queries use that.
 
-### Run it
+### AWS infrastructure (Steps 7–8) — [`terraform/`](terraform), [`docs/aws.md`](docs/aws.md)
+
+> The code is written and checked in CI, but it has **not been applied to a real AWS account yet**. There are no AWS results here until it has.
+
+- **VPC:** two availability zones. Public subnets hold the load balancer and NAT gateway, private subnets hold the nodes, and the database subnets have no route to the internet.
+- **EKS:** a managed node group in the private subnets. The Kubernetes API accepts connections only from the admin's IP; a variable validation rejects `0.0.0.0/0`.
+- **RDS PostgreSQL** replaces the in-cluster StatefulSet. Port 5432 is open only to the nodes' security group, and AWS generates and stores the password.
+- **AWS Load Balancer Controller** gets its permissions through EKS Pod Identity, so there are no AWS keys in the cluster. It gives Traefik a public Network Load Balancer, which keeps the same routing and middlewares as the local cluster.
+- **Remote state** in S3 with locking, and a **$10 budget alert**, both created by a small bootstrap configuration.
+- **CI** ([`terraform.yml`](.github/workflows/terraform.yml)) checks formatting, validates, scans with Trivy, and runs `terraform test`, which plans everything against a mocked AWS provider: no account, no cost.
+
+### Run it on AWS
+
+Follow [`docs/aws.md`](docs/aws.md): account safety, creating everything, deploying, checking, and destroying it.
+
+### Run it locally
 
 Platform add-ons (values in [`platform/`](platform)):
 

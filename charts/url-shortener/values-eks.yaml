@@ -1,0 +1,10 @@
+# Values for AWS EKS, on top of values.yaml. The database is RDS, so the
+# in-cluster PostgreSQL is off. Its host comes from Terraform:
+#   helm upgrade --install url-shortener charts/url-shortener -n dev \
+#     -f charts/url-shortener/values-eks.yaml \
+#     --set postgres.externalHost="$(terraform -chdir=terraform output -raw database_host)"
+postgres:
+  enabled: false
+
+monitoring:
+  enabled: true
