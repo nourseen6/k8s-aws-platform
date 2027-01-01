@@ -1,0 +1,21 @@
+# Accepted findings. Each one is limited to the file it was found in, so the
+# same problem anywhere else still fails the scan.
+misconfigurations:
+  - id: AWS-0040
+    paths:
+      - "**/eks/aws/main.tf"
+    statement: >-
+      The Kubernetes API endpoint is public so kubectl works without a VPN, but
+      only from admin_cidrs. A validation and a test reject 0.0.0.0/0.
+  - id: AWS-0104
+    paths:
+      - "**/eks/aws/node_groups.tf"
+    statement: >-
+      Nodes need outbound access to download images and call AWS APIs. They are
+      in private subnets, so nothing on the internet can open a connection to them.
+  - id: AWS-0132
+    paths:
+      - "bootstrap/main.tf"
+    statement: >-
+      The state bucket is encrypted with the AWS managed KMS key. A customer
+      managed key adds a monthly cost for a bucket only one person can read.
