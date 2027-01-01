@@ -1,0 +1,10 @@
+# EKS only, on top of platform/traefik-values.yaml.
+# The AWS Load Balancer Controller sees this Service and creates a public
+# Network Load Balancer that sends traffic straight to the Traefik pods.
+service:
+  spec:
+    type: LoadBalancer
+    loadBalancerClass: service.k8s.aws/nlb
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
