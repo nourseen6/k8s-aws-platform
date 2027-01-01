@@ -12,6 +12,8 @@ kubeconfig*
 *.tfstate.*
 *.tfvars
 !*.tfvars.example
+backend.hcl
+tfplan
 crash.log
 
 # Helm
