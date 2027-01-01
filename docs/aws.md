@@ -6,6 +6,8 @@ One session, from nothing to a public URL and back to nothing. Run every command
 
 **Cost:** roughly $0.30 per hour while it runs (EKS control plane, two `t3.medium` nodes, NAT gateway, RDS, and the load balancer). This is an estimate; check the [AWS pricing calculator](https://calculator.aws/). **Destroy everything at the end of the session.**
 
+**Tools:** `terraform` (1.11 or newer), `aws` (v2), `kubectl`, `helm`, and `jq`.
+
 ## 1. Account safety (once, in the AWS console)
 
 - [ ] Turn on MFA for the root user, and make sure it has no access keys.
